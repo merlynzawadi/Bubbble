@@ -107,7 +107,7 @@ class GoogleSafeBrowsingChecker:
                 data = await resp.json()
         except Exception as exc:
             logger.error("Safe Browsing API error: %s", exc)
-            return []
+            raise RuntimeError("Safe Browsing request failed") from exc
 
         matches = data.get("matches", [])
         seen: set[str] = set()

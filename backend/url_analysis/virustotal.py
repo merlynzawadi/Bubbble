@@ -40,6 +40,7 @@ class VirusTotalResult:
     stats: VTStats = field(default_factory=VTStats)
     categories: dict[str, str] = field(default_factory=dict)
     permalink: str = ""
+    pending: bool = False
 
     @property
     def is_malicious(self) -> bool:
@@ -118,7 +119,7 @@ class VirusTotalChecker:
             return None
 
         # 3. Return partial (may not have results yet — caller can poll later)
-        return VirusTotalResult(url=url, scan_id=scan_id)
+        return VirusTotalResult(url=url, scan_id=scan_id, pending=True)
 
     async def _get_report(self, url_id: str) -> Optional[VirusTotalResult]:
         try:
@@ -133,7 +134,7 @@ class VirusTotalChecker:
                 return self._parse_report(data)
         except Exception as exc:
             logger.error("VirusTotal get_report error: %s", exc)
-            return None
+            raise RuntimeError("VirusTotal report request failed") from exc
 
     async def _submit_url(self, url: str) -> Optional[str]:
         try:
@@ -147,7 +148,7 @@ class VirusTotalChecker:
                 return data.get("data", {}).get("id", "")
         except Exception as exc:
             logger.error("VirusTotal submit error: %s", exc)
-            return None
+            raise RuntimeError("VirusTotal submission failed") from exc
 
     @staticmethod
     def _parse_report(data: dict) -> VirusTotalResult:

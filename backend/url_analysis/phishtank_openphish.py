@@ -17,7 +17,7 @@ from typing import Optional
 from urllib.parse import urlparse
 
 import aiohttp
-import aioredis
+from redis import asyncio as aioredis
 
 logger = logging.getLogger(__name__)
 
@@ -270,6 +270,14 @@ class PhishFeedChecker:
         Returns a PhishHit if the URL matches any feed, otherwise None.
         PhishTank is checked first (richer metadata); OpenPhish as fallback.
         """
+        stats = await self.get_stats()
+        if any(
+            item.last_refreshed_at is None
+            or time.time() - item.last_refreshed_at > CACHE_TTL_SECONDS
+            for item in stats
+        ):
+            raise RuntimeError("PhishTank and OpenPhish feeds are not both fresh")
+
         h = _url_hash(url)
 
         # 1. PhishTank — hash lookup in Redis Hash

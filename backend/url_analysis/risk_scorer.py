@@ -85,6 +85,11 @@ def _recommended_action(level: RiskLevel, signals: list[RiskSignal]) -> str:
         return "This link appears safe. Proceeding to destination."
     sources = {s.source for s in signals}
     if level == RiskLevel.MALICIOUS:
+        if "local_blocklist" in sources:
+            return (
+                "This link matches a known threat-intelligence blocklist. "
+                "Do not visit it."
+            )
         if "phishtank" in sources or "openphish" in sources:
             return (
                 "This link is a known phishing page. Do NOT enter any credentials. "
