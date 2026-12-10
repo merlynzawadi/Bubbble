@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from typing import Optional
 from urllib.parse import urlparse
 
-import aioredis
+from redis import asyncio as aioredis
 
 logger = logging.getLogger(__name__)
 

@@ -73,12 +73,27 @@ A link tapped in WhatsApp on Android routes through Bubbble's Android app via th
 
 ```bash
 git clone https://github.com/merlynzawadi/Bubbble.git
-cd Bubbble/backend
+cd Bubbble
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-# Add your threat intelligence API keys to .env
-python app.py
+# Optional: configure GOOGLE_SAFE_BROWSING_API_KEY, VIRUSTOTAL_API_KEY,
+# and REDIS_URL in the environment before starting the API.
+uvicorn backend.app:app --reload
 ```
+
+The API listens on `http://127.0.0.1:8000`. Check `GET /health` and submit
+`POST /v1/scan` with `{"url":"https://example.com","sensitivity":"medium"}`.
+Supported sensitivity values are `low`, `medium`, and `high`. If no configured
+provider completes a check, the response verdict is `unknown` and `safe` is
+`false`; an unavailable scan is not treated as a clean result.
+
+The initial pipeline uses Safe Browsing, VirusTotal, and Redis-backed threat
+feeds/blocklists when configured. Redirect following, TLS probing, and browser
+previews are not enabled in the API yet; they need isolated outbound networking
+before the service can safely fetch untrusted destinations. The API does not
+yet provide authentication or rate limiting, so do not expose it directly to
+the public internet.
 
 ### Browser Extension
 
